@@ -18,19 +18,19 @@ load_dotenv()
 PDF_PATH = "islr.pdf"  # <- change to your file
 
 # ----------------- helpers (not traced individually) -----------------
-@traceable(name="load_pdf")
+@traceable(name="load_pdf", tags=["pdf_loading", "document_processing", "rag_setup"], metadata={"pdfloader_name": "PyPDFLoader"})
 def load_pdf(path: str):
     loader = PyPDFLoader(path)
     return loader.load()  # list[Document]
 
-@traceable(name="split_documents")
+@traceable(name="split_documents", tags=["pdf_splitting", "document_parsing", "rag_setup"], metadata={"chunk_size_default": 1000, "chunk_overlap_default": 150})
 def split_documents(docs, chunk_size=1000, chunk_overlap=150):
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size, chunk_overlap=chunk_overlap
     )
     return splitter.split_documents(docs)
 
-@traceable(name="build_vectorstore")
+@traceable(name="build_vectorstore", tags=["vectorstore_building", "embedding", "rag_setup"], metadata={"embedding_model": "text-embedding-3-small"})
 def build_vectorstore(splits):
     emb = OpenAIEmbeddings(model="text-embedding-3-small")
     return FAISS.from_documents(splits, emb)
