@@ -1,5 +1,3 @@
-# pip install -U langchain langchain-openai langchain-community faiss-cpu pypdf python-dotenv langsmith
-
 import os
 from dotenv import load_dotenv
 
@@ -13,14 +11,11 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableParallel, RunnablePassthrough, RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
 
-# --- LangSmith env (make sure these are set) ---
-# LANGCHAIN_TRACING_V2=true
-# LANGCHAIN_API_KEY=...
-# LANGCHAIN_PROJECT=pdf_rag_demo
-
 load_dotenv()
 
-PDF_PATH = "islr.pdf"  # change to your file
+PDF_PATH = "D:\\langsmith-masterclass\\islr.pdf"  # change to your file
+
+os.environ["LANGCHAIN_PROJECT"] = "PDF RAG Example V2"
 
 # ---------- traced setup steps ----------
 @traceable(name="load_pdf")
@@ -76,9 +71,15 @@ chain = parallel | prompt | llm | StrOutputParser()
 print("PDF RAG ready. Ask a question (or Ctrl+C to exit).")
 q = input("\nQ: ").strip()
 
-# Give the visible run name + tags/metadata so it’s easy to find:
 config = {
-    "run_name": "pdf_rag_query"
+    "run_name": "pdf_rag_query",
+    "tag": "pdf_rag, example, test_run",
+    "description": "A RAG chain querying a PDF document.",
+    "metadata": {
+        "author": "Muhammad",
+        "version": "1.0",
+        "purpose": "Demonstrate RAG with LangChain and LangSmith"
+    }
 }
 
 ans = chain.invoke(q, config=config)
